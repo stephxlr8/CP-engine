@@ -16,7 +16,7 @@ from engine import PostalEngine, load_records
 
 HELP = """
 Consultas:
-  cp 97000                     búsqueda exacta por CP              (hash table)
+  codigo 97000                 búsqueda exacta por código postal   (hash table)
   rango 97000 97299            todos los CP en un rango            (AVL / BST)
   auto san ped                 autocompletar nombre de colonia     (trie)
   top 10 [municipio|estado|tipo|cp]   los que tienen más asentamientos (heap)
@@ -24,8 +24,8 @@ Consultas:
                                (bubble|selection|insertion|merge|heap)
   bfs Mérida 2                 municipios alcanzables en ≤N saltos (BFS)
   ruta Mérida -> Tizimín       ruta más corta entre municipios     (Dijkstra)
-  bruta cp 97000               lo mismo pero con FUERZA BRUTA, para comparar
-                               (sirve con: cp, rango, auto)
+  bruta codigo 97000           lo mismo pero con FUERZA BRUTA, para comparar
+                               (sirve con: codigo, rango, auto)
 Historial y lote:
   deshacer / rehacer           volver a la consulta anterior / siguiente  (pilas)
   encolar <consulta>           agregar una consulta al lote               (cola)
@@ -56,14 +56,14 @@ def show(result):
 def brute(engine, args):
     op = args[0].lower() if args else ""
     t = time.perf_counter()
-    if op == "cp" and len(args) == 2:
+    if op in ("codigo", "cp") and len(args) == 2:
         n = len(engine.brute_find_by_cp(args[1]))
     elif op == "rango" and len(args) == 3:
         n = len(engine.brute_find_range(args[1], args[2]))
     elif op == "auto" and len(args) > 1:
         n = len(engine.brute_autocomplete(" ".join(args[1:])))
     else:
-        print("  uso: bruta cp 97000 | bruta rango 97000 97299 | bruta auto san")
+        print("  uso: bruta codigo 97000 | bruta rango 97000 97299 | bruta auto san")
         return
     ms = (time.perf_counter() - t) * 1000
     print(f"  FUERZA BRUTA revisó {len(engine.records):,} filas -> {n} resultados en {ms:.3f} ms")
@@ -110,7 +110,7 @@ def main():
 
     while True:
         try:
-            line = input("\ncp-engine> ").strip()
+            line = input("\npostal-engine> ").strip()
         except (EOFError, KeyboardInterrupt):
             print()
             break

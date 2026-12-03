@@ -1,4 +1,4 @@
-# CP Engine — Yucatán Data Labs
+# Postal Engine — Yucatán Data Labs
 
 Motor de búsqueda para el **Catálogo Nacional de Códigos Postales** de Correos de México (~145 mil asentamientos).
 La idea es demostrar que **la estructura de datos correcta le gana a la fuerza bruta**.
@@ -50,8 +50,8 @@ python benchmarks/sorting_benchmark.py           # solo ordenamiento (estilo cla
 ### Comandos de la demo (`python cli.py`)
 
 ```
-cp 97000                       búsqueda exacta (hash table)
-bruta cp 97000                 lo mismo con fuerza bruta, para comparar en vivo
+codigo 97000                   búsqueda exacta (hash table)
+bruta codigo 97000             lo mismo con fuerza bruta, para comparar en vivo
 rango 97000 97299              rango de CPs (AVL)
 auto chuburna                  autocompletar colonia (trie)
 top 10 municipio               Top-K con heap  (también: estado, tipo, cp)
@@ -64,7 +64,7 @@ encolar cp 24000  /  lote      cola de consultas pendientes
 stats                          métricas de índices y caché
 ```
 
-**Guion sugerido para la demo de 3 min:** `bruta cp 97000` → `cp 97000` (mostrar los ms) → `auto chuburna` → `rango 97000 97299` → `ruta Mérida -> Valladolid` → `deshacer` (sale `[caché]`) → `stats`.
+**Guion sugerido para la demo de 3 min:** `bruta codigo 97000` → `codigo 97000` (mostrar los ms) → `auto chuburna` → `rango 97000 97299` → `ruta Mérida -> Valladolid` → `deshacer` (sale `[caché]`) → `stats`.
 
 ---
 

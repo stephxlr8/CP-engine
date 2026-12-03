@@ -230,13 +230,13 @@ class PostalEngine:
         op = parts[0].lower() if parts else ""
         args = parts[1:]
         try:
-            if op == "cp" and len(args) == 1:
+            if op in ("codigo", "cp") and len(args) == 1:
                 rows = self.find_by_cp(args[0])
-                return QueryResult(command, f"CP {args[0]}: {len(rows)} asentamientos",
+                return QueryResult(command, f"Código {args[0]}: {len(rows)} asentamientos",
                                    _pretty_records(rows))
             if op == "rango" and len(args) == 2:
                 rows = self.find_range(args[0], args[1])
-                return QueryResult(command, f"CP {args[0]}–{args[1]}: {len(rows)} asentamientos",
+                return QueryResult(command, f"Códigos {args[0]}–{args[1]}: {len(rows)} asentamientos",
                                    _pretty_records(rows))
             if op == "auto" and args:
                 prefix = " ".join(args)
