@@ -1,21 +1,15 @@
-"""Gráficas del benchmark (PNG para el reporte y las slides).
-
-Lee los CSV de results/ y genera results/charts/*.png.
-Se puede correr solo:  python benchmarks/charts.py
-"""
-
 import csv
 import os
 
 import matplotlib
 matplotlib.use("Agg")
-import matplotlib.pyplot as plt  # noqa: E402
+import matplotlib.pyplot as plt
 
-# Paleta (validada para daltonismo) — un color por "entidad", siempre el mismo
-INDEX = "#257de0"      # nuestro índice   (azul)
-BRUTE = "#f47230"      # fuerza bruta      (naranja)
-BASE = "#00b894"       # baseline Python   (aqua)
-EXTRA = "#6a4ce2"      # 4a serie          (violeta)
+
+INDEX = "#257de0"
+BRUTE = "#f47230"
+BASE = "#00b894"
+EXTRA = "#6a4ce2"
 TEXT, TEXT2, GRID = "#191919", "#666666", "#e6e6e6"
 
 plt.rcParams.update({
@@ -94,10 +88,8 @@ def chart_speedup(results, out):
 
 
 def chart_sorting(results, out):
-    """Misma gráfica que en clase (log-log, una línea por algoritmo), pero los
-    puntos ESTIMADOS se dibujan punteados y huecos para no confundirlos."""
     rows = read(results, "sorting.csv")
-    colores = {   # paleta fija: el color sigue al algoritmo, no a su posición
+    colores = {
         "Bubble sort": "#f47230", "Selection sort": "#f2a600", "Insertion sort": "#ee7fac",
         "Merge sort": INDEX, "Heap sort": EXTRA, "sorted() Python (baseline)": BASE,
     }

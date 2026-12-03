@@ -1,26 +1,9 @@
-"""
-Estructuras lineales propias: DynamicArray, Stack y Queue.
-
-Regla del proyecto: NO usamos list.append, list.sort, dict, set, heapq, etc.
-dentro de nuestras estructuras. Lo único que usamos de Python es un bloque
-de memoria de tamaño fijo `[None] * capacidad`, que funciona igual que un
-arreglo en C: tamaño fijo, acceso por índice y nada más.
-"""
-
-
 class DynamicArray:
-    """Arreglo dinámico (como ArrayList de Java).
-
-    - Acceso por índice: O(1)
-    - append: O(1) amortizado (cuando se llena, se duplica la capacidad)
-    """
-
     def __init__(self, capacity=8):
         self._cap = capacity if capacity > 0 else 1
-        self._data = [None] * self._cap   # bloque fijo, como un arreglo de C
+        self._data = [None] * self._cap
         self._n = 0
 
-    # ---------- operaciones básicas ----------
     def __len__(self):
         return self._n
 
@@ -31,7 +14,6 @@ class DynamicArray:
         self._n += 1
 
     def pop(self):
-        """Quita y regresa el último elemento. O(1)."""
         if self._n == 0:
             raise IndexError("pop de un DynamicArray vacío")
         self._n -= 1
@@ -71,7 +53,6 @@ class DynamicArray:
         extra = ", ..." if self._n > 5 else ""
         return f"DynamicArray([{preview}{extra}], n={self._n})"
 
-    # ---------- utilidades ----------
     def copy(self):
         out = DynamicArray(self._n)
         for i in range(self._n):
@@ -79,7 +60,6 @@ class DynamicArray:
         return out
 
     def first(self, k):
-        """Regresa un DynamicArray nuevo con los primeros k elementos."""
         k = min(k, self._n)
         out = DynamicArray(k)
         for i in range(k):
@@ -98,7 +78,6 @@ class DynamicArray:
         return arr
 
     def to_pylist(self):
-        """SOLO para tests e imprimir (no se usa dentro de las estructuras)."""
         return [self._data[i] for i in range(self._n)]
 
 
@@ -111,8 +90,6 @@ class _LinkedNode:
 
 
 class Stack:
-    """Pila con lista ligada (LIFO). push/pop/peek: O(1)."""
-
     def __init__(self):
         self._top = None
         self._n = 0
@@ -145,7 +122,6 @@ class Stack:
         return self._n
 
     def __iter__(self):
-        """Recorre de arriba hacia abajo."""
         node = self._top
         while node is not None:
             yield node.value
@@ -153,11 +129,9 @@ class Stack:
 
 
 class Queue:
-    """Cola con lista ligada (FIFO). enqueue/dequeue: O(1)."""
-
     def __init__(self):
-        self._head = None   # de aquí se saca
-        self._tail = None   # aquí se mete
+        self._head = None
+        self._tail = None
         self._n = 0
 
     def enqueue(self, value):

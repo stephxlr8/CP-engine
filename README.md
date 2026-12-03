@@ -3,7 +3,7 @@
 Motor de búsqueda para el **Catálogo Nacional de Códigos Postales** de Correos de México (~145 mil asentamientos).
 La idea es demostrar que **la estructura de datos correcta le gana a la fuerza bruta**.
 
-Todo está hecho en Python puro, con **estructuras propias**. El BST y los algoritmos de ordenamiento son **el código que vimos en clase**, adaptado al proyecto (cada cambio está marcado con `# CAMBIO`). Usamos listas de Python como en clase, pero ningún índice usa `dict`, `set`, `sorted()`, `heapq` ni `bisect`: esos solo aparecen en `benchmarks/` como **baseline** para comparar.
+Todo está hecho en Python puro, con **estructuras propias**. El BST y los algoritmos de ordenamiento son **el código que vimos en clase**, adaptado al proyecto. Usamos listas de Python como en clase, pero ningún índice usa `dict`, `set`, `sorted()`, `heapq` ni `bisect`: esos solo aparecen en `benchmarks/` como **baseline** para comparar.
 
 ## Resultados principales (dataset completo, 144,593 filas)
 

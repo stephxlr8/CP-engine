@@ -1,12 +1,3 @@
-"""
-Demo interactiva del motor (para el DEMO EN VIVO de 3 minutos).
-
-    python cli.py                         # usa data/CPdescarga.txt
-    python cli.py --data otro_archivo.csv # ronda sorpresa
-    python cli.py --dedup                 # quita duplicados al cargar
-    python cli.py --tree bst              # usa el BST normal en vez del AVL
-"""
-
 import argparse
 import os
 import sys

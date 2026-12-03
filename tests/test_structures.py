@@ -1,5 +1,3 @@
-"""Tests de las estructuras básicas: DynamicArray, Stack, Queue, HashTable, LRU."""
-
 import unittest
 
 from engine import DynamicArray, Stack, Queue, HashTable, LRUCache
@@ -65,7 +63,7 @@ class TestHashTable(unittest.TestCase):
         h = HashTable()
         h.put("97000", "Mérida")
         h.put("24000", "Campeche")
-        h.put("97000", "Mérida Centro")       # actualizar
+        h.put("97000", "Mérida Centro")
         self.assertEqual(h.get("97000"), "Mérida Centro")
         self.assertEqual(h.get("00000", "nada"), "nada")
         self.assertEqual(len(h), 2)
@@ -81,7 +79,6 @@ class TestHashTable(unittest.TestCase):
         self.assertLessEqual(h.stats()["factor_carga"], 0.75)
 
     def test_collisions_with_tiny_table(self):
-        # con max_load enorme nunca crece: todo colisiona en 2 casillas
         h = HashTable(capacity=2, max_load=1000)
         for i in range(50):
             h.put(i, i)
@@ -104,8 +101,8 @@ class TestLRU(unittest.TestCase):
         c = LRUCache(2)
         c.put("a", 1)
         c.put("b", 2)
-        c.get("a")              # "a" pasa a ser la más reciente
-        c.put("c", 3)           # se expulsa "b"
+        c.get("a")
+        c.put("c", 3)
         self.assertEqual(c.get("b"), (False, None))
         self.assertEqual(c.get("a"), (True, 1))
         self.assertEqual(c.get("c"), (True, 3))

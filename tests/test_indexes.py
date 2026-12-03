@@ -1,5 +1,3 @@
-"""Tests de los índices: BST, AVL y Trie."""
-
 import random
 import unittest
 
@@ -7,8 +5,6 @@ from engine import BST, AVLTree, Trie
 
 
 class TestBSTClase(unittest.TestCase):
-    """El ejemplo de clase (50, 12, 66, 70, 60) + los cambios del proyecto."""
-
     def setUp(self):
         self.t = BST()
         for v in [50, 12, 66, 70, 60]:
@@ -26,7 +22,6 @@ class TestBSTClase(unittest.TestCase):
         self.assertEqual(self.t.search(99), (False, 3))
 
     def test_min_max_corregidos(self):
-        # el código de clase regresaba 12/66 aquí por el return dentro del while
         t = BST()
         for v in [50, 30, 70, 20, 40, 80]:
             t.insert(v)
@@ -63,11 +58,11 @@ class TestBSTClase(unittest.TestCase):
 
     def test_datos_ordenados_degeneran(self):
         t = BST()
-        for v in range(3000):                 # como viene el archivo de SEPOMEX
+        for v in range(3000):
             t.insert(v)
-        self.assertEqual(t.height(), 3000)    # ¡se volvió una lista!
+        self.assertEqual(t.height(), 3000)
         with self.assertRaises(RecursionError):
-            t.inorder()                        # los recorridos recursivos truenan
+            t.inorder()
 
 
 class TestAVL(unittest.TestCase):
@@ -75,9 +70,9 @@ class TestAVL(unittest.TestCase):
         t = AVLTree()
         for v in range(3000):
             t.insert(v, v)
-        self.assertLessEqual(t.height(), 17)   # 1.44·log2(3000) ≈ 16.6
+        self.assertLessEqual(t.height(), 17)
         self.assertGreater(t.rotations, 0)
-        self.assertEqual(t.inorder(), list(range(3000)))   # ya no truena
+        self.assertEqual(t.inorder(), list(range(3000)))
         self.assertTrue(t.is_bst())
         self.assertEqual((t.min(), t.max()), (0, 2999))
 

@@ -1,14 +1,3 @@
-"""
-Booster — Caché LRU (Least Recently Used) = HashTable + lista doblemente ligada.
-
-- La HashTable da acceso O(1) a cada nodo por su llave (la consulta).
-- La lista doble mantiene el ORDEN DE USO: al frente lo más reciente,
-  al final lo más viejo. Mover un nodo al frente o borrar el último es O(1).
-- Cuando la caché se llena, se expulsa el último (el que lleva más tiempo sin usarse).
-
-get / put: O(1).  Medimos hits (ya estaba) y misses (hubo que calcular).
-"""
-
 from .hash_table import HashTable
 
 
@@ -28,9 +17,9 @@ class LRUCache:
             raise ValueError("la capacidad debe ser > 0")
         self.capacity = capacity
         self._map = HashTable()
-        # nodos centinela: evitan casos especiales con lista vacía
-        self._head = _DNode()   # lado "más reciente"
-        self._tail = _DNode()   # lado "más viejo"
+
+        self._head = _DNode()
+        self._tail = _DNode()
         self._head.next = self._tail
         self._tail.prev = self._head
         self.hits = 0
@@ -48,7 +37,6 @@ class LRUCache:
         self._head.next = node
 
     def get(self, key):
-        """Regresa (True, valor) si está, o (False, None) si no."""
         node = self._map.get(key)
         if node is None:
             self.misses += 1

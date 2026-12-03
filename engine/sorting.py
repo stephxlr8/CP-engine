@@ -1,31 +1,6 @@
-"""
-Módulo B — Ordenamiento.
-
-BASE: los algoritmos que vimos en clase (bubble, selection, insertion, merge),
-SIN CAMBIOS. Agregamos heap sort (lo pide el proyecto) en el mismo estilo.
-
-| Algoritmo      | Familia            | Tiempo     | Estable* | Memoria extra |
-|----------------|--------------------|------------|----------|---------------|
-| bubble_sort    | cuadrático         | O(n²)      | sí       | O(1)          |
-| selection_sort | cuadrático         | O(n²)      | no       | O(1)          |
-| insertion_sort | cuadrático         | O(n²)      | sí       | O(1)          |
-| merge_sort     | divide y vencerás  | O(n log n) | sí       | O(n)          |
-| heap_sort      | basado en heap     | O(n log n) | no       | O(1)          |
-
-¿CÓMO ORDENAMOS REGISTROS POR VARIAS LLAVES SIN CAMBIAR EL CÓDIGO DE CLASE?
-Técnica "decorar - ordenar - desdecorar" (función `ordenar` abajo):
-  1. Decorar: cada registro se convierte en una tupla (llave, posición), p. ej.
-     (("merida", "centro"), 17). La llave ya es multi-campo: municipio y luego colonia.
-  2. Ordenar: los algoritmos de clase comparan esas tuplas con < y >, y Python
-     compara tuplas campo por campo: primero la llave, si empata, la posición.
-  3. Desdecorar: con la posición recuperamos el registro.
-*La posición desempata, así que en la práctica TODOS quedan estables.
-"""
-
 from .text import normalize
 
 
-# ---------------------- algoritmos de clase (sin cambios) ----------------------
 def bubble_sort(a):
     n = len(a)
     for i in range(n - 1):
@@ -79,22 +54,17 @@ def merge_sort(a):
     return res
 
 
-# ---------------------- nuevo: heap sort (mismo estilo) ----------------------
 def heap_sort(a):
-    """1) Convertir la lista en un MAX-heap: el mayor queda en a[0].
-       2) Cambiar a[0] con el último, "achicar" el heap y reacomodar.
-    Hijos del índice i: 2i+1 y 2i+2."""
     n = len(a)
-    for i in range(n // 2 - 1, -1, -1):        # construir el heap: O(n)
+    for i in range(n // 2 - 1, -1, -1):
         hundir(a, i, n)
-    for fin in range(n - 1, 0, -1):            # sacar el mayor n-1 veces
+    for fin in range(n - 1, 0, -1):
         a[0], a[fin] = a[fin], a[0]
         hundir(a, 0, fin)
     return a
 
 
 def hundir(a, i, n):
-    """Baja a[i] hasta que sea mayor que sus dos hijos (sift-down)."""
     while True:
         izq, der, mayor = 2 * i + 1, 2 * i + 2, i
         if izq < n and a[izq] > a[mayor]:
@@ -117,11 +87,7 @@ ALGORITMOS = {
 CUADRATICOS = ("bubble", "selection", "insertion")
 
 
-# ---------------------- ordenar registros por varias llaves ----------------------
 def multi_key(*campos):
-    """multi_key("municipio", "colonia") -> función que da ("merida", "centro").
-    Se normaliza (sin acentos, minúsculas) para que "Álvaro Obregón" no quede al
-    final: en Unicode 'Á' va después de 'Z'."""
     def llave(registro):
         valores = []
         for c in campos:
@@ -132,14 +98,12 @@ def multi_key(*campos):
 
 
 def ordenar(elementos, algoritmo="merge", key=None):
-    """Ordena cualquier colección de elementos con un algoritmo de clase,
-    usando decorar-ordenar-desdecorar. Regresa una lista NUEVA."""
     if algoritmo not in ALGORITMOS:
         raise ValueError(f"algoritmo desconocido: {algoritmo} (usa {', '.join(ALGORITMOS)})")
     originales = list(elementos)
     if key is None:
         decorados = [(x, i) for i, x in enumerate(originales)]
     else:
-        decorados = [(key(x), i) for i, x in enumerate(originales)]   # 1) decorar
-    ordenados = ALGORITMOS[algoritmo](decorados)                         # 2) ordenar
-    return [originales[i] for _, i in ordenados]                         # 3) desdecorar
+        decorados = [(key(x), i) for i, x in enumerate(originales)]
+    ordenados = ALGORITMOS[algoritmo](decorados)
+    return [originales[i] for _, i in ordenados]

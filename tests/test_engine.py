@@ -1,5 +1,3 @@
-"""Tests de carga/limpieza, grafo, historial y del motor completo."""
-
 import os
 import unittest
 
@@ -26,10 +24,10 @@ class TestLoader(unittest.TestCase):
 
     def test_dirty_rows(self):
         dirty = ROWS[:3] + [
-            "1000|San Ángel 2|Colonia|Álvaro Obregón|Ciudad de México||01001|09|01001||09|010|0009|Urbano|",   # cero perdido
-            "ABCDE|Mala|Colonia|X|Y||1|1|1||1|1|1|Urbano|",           # CP inválido
-            "97000|   |Colonia|Mérida|Yucatán||97002|31|97002||09|050|0001|Urbano|",   # sin nombre
-            "97000|  Mérida   Centro |Colonia|Mérida|Yucatán||97002|31|97002||09|050|0001|Urbano|",  # duplicado con espacios
+            "1000|San Ángel 2|Colonia|Álvaro Obregón|Ciudad de México||01001|09|01001||09|010|0009|Urbano|",
+            "ABCDE|Mala|Colonia|X|Y||1|1|1||1|1|1|Urbano|",
+            "97000|   |Colonia|Mérida|Yucatán||97002|31|97002||09|050|0001|Urbano|",
+            "97000|  Mérida   Centro |Colonia|Mérida|Yucatán||97002|31|97002||09|050|0001|Urbano|",
             "",
         ]
         path = write_sample(rows=dirty)
@@ -48,7 +46,7 @@ class TestLoader(unittest.TestCase):
 
     def test_columns_in_other_order(self):
         cols = HEADER.split("|")
-        order = [3, 0, 4, 1, 2] + list(range(5, len(cols)))     # municipio, cp, estado, colonia...
+        order = [3, 0, 4, 1, 2] + list(range(5, len(cols)))
         header = "|".join(cols[i] for i in order)
         rows = ["|".join(r.split("|")[i] for i in order) for r in ROWS]
         path = write_sample(rows=rows, header=header)
@@ -66,9 +64,9 @@ class TestGraph(unittest.TestCase):
         a, b, c, d = (g.add_node(x) for x in "ABCD")
         g.add_edge(a, b, 1)
         g.add_edge(b, c, 1)
-        g.add_edge(a, c, 5)           # directo pero caro
+        g.add_edge(a, c, 5)
         g.add_edge(c, d, 1)
-        self.assertFalse(g.add_edge(a, b, 1))    # no duplica
+        self.assertFalse(g.add_edge(a, b, 1))
         hops = {name: h for name, h in g.bfs_within(a, 1)}
         self.assertEqual(hops, {"A": 0, "B": 1, "C": 1})
         cost, path = g.shortest_path(a, d)
@@ -86,9 +84,9 @@ class TestGraph(unittest.TestCase):
         e = PostalEngine(sample_records())
         res, _ = e.reachable("Mérida", 1)
         names = [n for n, _ in res]
-        self.assertIn("Conkal, Yucatán", names)          # misma oficina 97002
+        self.assertIn("Conkal, Yucatán", names)
         self.assertNotIn("Campeche, Campeche", names)
-        (cost, path), _ = e.route("Merida", "Ixil")        # sin acentos también
+        (cost, path), _ = e.route("Merida", "Ixil")
         self.assertEqual(path[0], "Mérida, Yucatán")
         self.assertEqual(path[len(path) - 1], "Ixil, Yucatán")
 
@@ -100,9 +98,9 @@ class TestHistory(unittest.TestCase):
             h.record(q)
         self.assertEqual(h.undo(), "q2")
         self.assertEqual(h.undo(), "q1")
-        self.assertIsNone(h.undo())                # ya no hay más atrás
+        self.assertIsNone(h.undo())
         self.assertEqual(h.redo(), "q2")
-        h.record("q4")                              # consulta nueva borra el redo
+        h.record("q4")
         self.assertIsNone(h.redo())
         self.assertEqual(h.current(), "q4")
 
@@ -138,7 +136,7 @@ class TestEngine(unittest.TestCase):
         r1 = e.run("cp 97000")
         self.assertTrue(r1.ok)
         self.assertFalse(r1.from_cache)
-        self.assertTrue(e.run("CP   97000").from_cache)     # misma consulta normalizada
+        self.assertTrue(e.run("CP   97000").from_cache)
         e.run("auto san")
         back = e.undo()
         self.assertEqual(back.command.lower(), "cp 97000")

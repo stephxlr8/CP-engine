@@ -1,5 +1,3 @@
-"""Tests de ordenamiento, heap y Top-K."""
-
 import random
 import unittest
 
@@ -12,7 +10,7 @@ class TestSorting(unittest.TestCase):
         data = [random.Random(i).randint(-50, 50) for i in range(300)]
         for nombre, sort in ALGORITMOS.items():
             with self.subTest(algoritmo=nombre):
-                self.assertEqual(sort(data.copy()), sorted(data))   # sorted() = solo para verificar
+                self.assertEqual(sort(data.copy()), sorted(data))
 
     def test_casos_borde(self):
         for nombre, sort in ALGORITMOS.items():
@@ -30,13 +28,13 @@ class TestSorting(unittest.TestCase):
             with self.subTest(algoritmo=nombre):
                 got = ordenar(recs, nombre, key=key)
                 self.assertEqual([key(r) for r in got], esperado)
-                self.assertEqual(len(recs), len(got))          # no pierde ni duplica
-        # sin acentos: "Álvaro Obregón" queda al inicio, no al final
+                self.assertEqual(len(recs), len(got))
+
         self.assertEqual(ordenar(recs, "heap", key=key)[0].municipio, "Álvaro Obregón")
 
     def test_estable_gracias_a_la_posicion(self):
         data = [(2, "a"), (1, "b"), (2, "c"), (1, "d")]
-        for nombre in ALGORITMOS:          # incluso selection y heap, por el desempate
+        for nombre in ALGORITMOS:
             got = ordenar(data, nombre, key=lambda t: t[0])
             self.assertEqual(got, [(1, "b"), (1, "d"), (2, "a"), (2, "c")])
 

@@ -1,21 +1,3 @@
-"""
-Carga y limpieza del catálogo de Correos de México (SEPOMEX).
-
-Formatos que acepta (pensado para la RONDA SORPRESA):
-- El TXT oficial (CPdescarga.txt): separado por '|', codificación latin-1,
-  con una línea de aviso legal antes del encabezado.
-- CSV separado por ',' ';' o tabulador, en UTF-8 o latin-1.
-- Columnas en cualquier orden: se buscan por NOMBRE (d_codigo, d_asenta, ...),
-  sin importar mayúsculas.
-
-Limpieza que hace (y cuenta en el reporte):
-- Quita espacios extra.
-- CP con ceros perdidos (Excel convierte "01000" en "1000") -> lo rellena a 5 dígitos.
-- CP inválido (letras, vacío, más de 5 dígitos) -> descarta la fila.
-- Colonia vacía -> descarta la fila.
-- Duplicados (mismo CP + colonia + municipio) -> los cuenta; si dedup=True los quita.
-"""
-
 import csv
 import io
 
@@ -25,7 +7,6 @@ from .text import clean_spaces, normalize
 
 
 class Record:
-    """Un asentamiento (colonia, fraccionamiento, ranchería, ...)."""
     __slots__ = ("cp", "cp_int", "colonia", "tipo", "municipio", "estado",
                  "ciudad", "zona", "oficina")
 
@@ -47,7 +28,6 @@ class Record:
         return f"{self.cp} | {self.colonia} ({self.tipo}) | {self.municipio}, {self.estado}"
 
 
-# nombre "lógico" -> posibles nombres de columna en el archivo
 COLUMNS = (
     ("cp", ("d_codigo", "codigo_postal", "cp", "codigo")),
     ("colonia", ("d_asenta", "asentamiento", "colonia")),
@@ -93,7 +73,7 @@ def _read_text(path):
 
 def _clean_cp(value, report):
     v = (value or "").strip()
-    if v.endswith(".0"):           # "97000.0" (viene de Excel)
+    if v.endswith(".0"):
         v = v[:-2]
     if not v.isdigit() or len(v) > 5:
         report.bad_cp += 1
@@ -108,12 +88,10 @@ def _clean_cp(value, report):
 
 
 def load_records(path, limit=None, dedup=False):
-    """Lee el archivo y regresa (DynamicArray de Record, LoadReport)."""
     report = LoadReport()
     text, report.encoding = _read_text(path)
     lines = text.splitlines()
 
-    # buscar la línea de encabezado (la que contiene d_codigo o cp)
     header_i = -1
     for i in range(min(len(lines), 20)):
         low = lines[i].lower()
@@ -153,7 +131,7 @@ def load_records(path, limit=None, dedup=False):
     seen = HashTable(capacity=1 << 16)
     for row in reader:
         if not row or not "".join(row).strip():
-            continue                          # línea vacía
+            continue
         report.read += 1
         cp = _clean_cp(row[pos.get("cp")] if pos.get("cp") < len(row) else "", report)
         if cp is None:

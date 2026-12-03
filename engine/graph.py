@@ -1,31 +1,3 @@
-"""
-Módulo C — Grafo de MUNICIPIOS.
-
-QUÉ ES UN NODO: un municipio (identificado como "Municipio, Estado", porque
-hay nombres repetidos: p. ej. "Benito Juárez" existe en varios estados).
-
-QUÉ ES UNA ARISTA: dos municipios están conectados si comparten algo de la
-RED POSTAL:
-  (a) la misma OFICINA POSTAL (columna c_oficina) reparte correo en ambos, o
-  (b) tienen CPs con la misma ZONA POSTAL (los primeros 3 dígitos del CP).
-Justificación: si una misma oficina o zona de reparto cubre los dos, en la
-vida real están cerca y conectados logísticamente. Con la regla (a) sola el
-grafo queda muy partido (688 componentes); con (a)+(b) los 106 municipios de
-Yucatán quedan en una sola componente y el grafo total baja a 161 componentes.
-
-PESO DE LA ARISTA: |CP_representativo(A) - CP_representativo(B)|, mínimo 1.
-El dataset NO trae coordenadas; pero en México los CP se asignan por zonas
-geográficas (97xxx = Yucatán, 970xx-973xx = zona Mérida...). Por eso la
-diferencia numérica entre CPs es un "proxy" de la distancia. Es una
-aproximación y la reportamos como limitación.
-
-Representación: lista de adyacencia. Cada nodo tiene una lista ligada de
-aristas (Edge). Los nombres se traducen a índice con nuestra HashTable.
-
-- BFS (N saltos): O(V + E)
-- Dijkstra con nuestro MinHeap: O((V + E) log V)
-"""
-
 from .linear import DynamicArray, Queue
 from .hash_table import HashTable, append_to_bucket
 from .heap import MinHeap
@@ -45,10 +17,10 @@ class Edge:
 
 class Graph:
     def __init__(self):
-        self._index = HashTable()        # nombre -> índice
-        self.names = DynamicArray()      # índice -> nombre
-        self._adj = DynamicArray()       # índice -> primera arista (lista ligada)
-        self._edge_set = HashTable()     # "i-j" para no repetir aristas
+        self._index = HashTable()
+        self.names = DynamicArray()
+        self._adj = DynamicArray()
+        self._edge_set = HashTable()
         self.edge_count = 0
 
     def add_node(self, name):
@@ -64,7 +36,6 @@ class Graph:
         return self._index.get(name)
 
     def add_edge(self, a, b, weight):
-        """Arista NO dirigida entre los índices a y b."""
         if a == b:
             return False
         lo, hi = (a, b) if a < b else (b, a)
@@ -92,17 +63,13 @@ class Graph:
     def __len__(self):
         return len(self.names)
 
-    # ------------------------------------------------------------------
-    # BFS: todo lo alcanzable en N saltos
-    # ------------------------------------------------------------------
     def bfs_within(self, start, max_hops):
-        """Regresa DynamicArray de (nombre, saltos), ordenado por saltos."""
         out = DynamicArray()
         if start is None:
             return out
         hops = DynamicArray(len(self.names))
         for _ in range(len(self.names)):
-            hops.append(-1)                # -1 = no visitado
+            hops.append(-1)
         q = Queue()
         hops[start] = 0
         q.enqueue(start)
@@ -110,19 +77,14 @@ class Graph:
             u = q.dequeue()
             out.append((self.names[u], hops[u]))
             if hops[u] == max_hops:
-                continue                    # no seguimos expandiendo
+                continue
             for v, _ in self.neighbors(u):
                 if hops[v] == -1:
                     hops[v] = hops[u] + 1
                     q.enqueue(v)
         return out
 
-    # ------------------------------------------------------------------
-    # Dijkstra: camino más corto con pesos
-    # ------------------------------------------------------------------
     def shortest_path(self, source, target):
-        """Regresa (costo_total, DynamicArray con nombres del camino).
-        Si no hay camino: (inf, DynamicArray vacío)."""
         n = len(self.names)
         dist = DynamicArray(n)
         prev = DynamicArray(n)
@@ -135,7 +97,7 @@ class Graph:
         while not heap.is_empty():
             d, u = heap.pop()
             if d > dist[u]:
-                continue                     # entrada vieja del heap
+                continue
             if u == target:
                 break
             for v, w in self.neighbors(u):
@@ -147,7 +109,7 @@ class Graph:
         path = DynamicArray()
         if dist[target] == INF:
             return INF, path
-        # reconstruir el camino hacia atrás y voltearlo
+
         rev = DynamicArray()
         cur = target
         while cur != -1:
@@ -159,13 +121,11 @@ class Graph:
 
 
 class MunicipalityGraph(Graph):
-    """Grafo de municipios construido desde los registros."""
-
     def __init__(self, records):
         super().__init__()
-        self._by_short_name = HashTable()   # "merida" -> DynamicArray de índices
-        rep_cp = DynamicArray()             # índice -> CP más bajo del municipio
-        groups = HashTable()                # "o:oficina" o "z:zona" -> DynamicArray de índices
+        self._by_short_name = HashTable()
+        rep_cp = DynamicArray()
+        groups = HashTable()
 
         for r in records:
             name = f"{r.municipio}, {r.estado}"
@@ -190,9 +150,6 @@ class MunicipalityGraph(Graph):
                     self.add_edge(a, b, w if w > 0 else 1)
 
     def resolve(self, text):
-        """Convierte lo que escribe el usuario en un índice de nodo.
-        Acepta "Mérida" o "Mérida, Yucatán". Si el nombre corto es ambiguo
-        regresa (None, DynamicArray de opciones)."""
         text = text.strip()
         if "," in text:
             muni, estado = text.split(",", 1)
@@ -215,8 +172,6 @@ class MunicipalityGraph(Graph):
 
 
 def _add_to_group(groups, key, idx):
-    """Mete idx al grupo `key` sin repetir (los registros vienen agrupados,
-    así que casi siempre basta con revisar el último)."""
     group = groups.get(key)
     if group is None:
         group = DynamicArray(2)

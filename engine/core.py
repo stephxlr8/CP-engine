@@ -1,17 +1,3 @@
-"""
-PostalEngine: une todos los módulos.
-
-Índices (Módulo A):
-  cp_index    HashTable   CP -> registros               (búsqueda exacta)
-  range_index AVLTree/BST CP -> registros               (rangos)
-  name_trie   Trie        nombre de colonia -> registros (autocompletar)
-Ordenamiento y Top-K (Módulo B), grafo (Módulo C), historial (Módulo D),
-y caché LRU (booster) delante de las consultas de texto.
-
-Cada consulta indexada tiene su versión de FUERZA BRUTA (revisar fila por
-fila) para compararlas en el benchmark.
-"""
-
 import random
 import time
 
@@ -30,7 +16,7 @@ from .text import normalize
 class PostalEngine:
     def __init__(self, records, tree="avl", build_graph=True, cache_size=256):
         self.records = records
-        self.build_times = DynamicArray()     # (nombre, segundos)
+        self.build_times = DynamicArray()
 
         t = time.perf_counter()
         self.cp_index = HashTable()
@@ -44,14 +30,12 @@ class PostalEngine:
             for r in records:
                 self.range_index.insert(r.cp_int, r)
         else:
-            # BST normal: barajamos el orden de inserción, porque el archivo
-            # viene ORDENADO por CP y el BST se degeneraría en una lista.
             self.range_index = BST()
             order = DynamicArray(len(records))
             for i in range(len(records)):
                 order.append(i)
             rng = random.Random(42)
-            for i in range(len(order) - 1, 0, -1):     # Fisher–Yates
+            for i in range(len(order) - 1, 0, -1):
                 j = rng.randint(0, i)
                 order.swap(i, j)
             for i in order:
@@ -78,9 +62,6 @@ class PostalEngine:
     def _log_build(self, name, t0):
         self.build_times.append((name, time.perf_counter() - t0))
 
-    # ==================================================================
-    # Módulo A — consultas con índice
-    # ==================================================================
     def find_by_cp(self, cp):
         cp = str(cp).strip().zfill(5)
         found = self.cp_index.get(cp)
@@ -93,15 +74,11 @@ class PostalEngine:
         return self.range_index.range_query(lo, hi)
 
     def autocomplete(self, prefix, limit=10):
-        """DynamicArray de (nombre, cuántos asentamientos se llaman así)."""
         out = DynamicArray()
         for node in self.name_trie.autocomplete(prefix, limit):
             out.append((node.display, len(node.records)))
         return out
 
-    # ==================================================================
-    # Fuerza bruta (lo que hace el "sistema actual" de la startup)
-    # ==================================================================
     def brute_find_by_cp(self, cp):
         cp = str(cp).strip().zfill(5)
         out = DynamicArray()
@@ -119,8 +96,6 @@ class PostalEngine:
         return out
 
     def brute_autocomplete(self, prefix, limit=10):
-        """Revisa TODOS los nombres, junta los que empiezan con el prefijo
-        (sin repetir) y los ordena alfabéticamente con merge sort."""
         p = normalize(prefix)
         names = HashTable()
         for r in self.records:
@@ -140,11 +115,7 @@ class PostalEngine:
             out.append((arr[i][1], arr[i][2]))
         return out
 
-    # ==================================================================
-    # Módulo B — ordenamiento y Top-K
-    # ==================================================================
     def sort_records(self, algorithm="merge", fields=("municipio", "colonia"), records=None):
-        """Regresa una lista nueva ordenada por los campos (multi-llave)."""
         records = self.records if records is None else records
         return ordenar(records, algorithm, key=multi_key(*fields))
 
@@ -157,7 +128,6 @@ class PostalEngine:
         return out
 
     def count_by(self, field):
-        """HashTable valor -> cuántos registros. Ej. municipio -> # colonias."""
         counts = HashTable()
         for r in self.records:
             if field == "municipio":
@@ -168,13 +138,9 @@ class PostalEngine:
         return counts
 
     def top_k_by(self, field="municipio", k=10):
-        """Top-K con heap: los k valores de `field` con más asentamientos."""
         counts = self.count_by(field)
         return top_k(counts.items(), k, score=lambda kv: kv[1])
 
-    # ==================================================================
-    # Módulo C — grafo
-    # ==================================================================
     def reachable(self, municipio, hops):
         idx, options = self.graph.resolve(municipio)
         if idx is None:
@@ -190,12 +156,7 @@ class PostalEngine:
             return None, ("destino", opt_b)
         return self.graph.shortest_path(ia, ib), None
 
-    # ==================================================================
-    # Consultas en texto + caché + historial + lote
-    # ==================================================================
     def run(self, command, record=True):
-        """Ejecuta una consulta escrita como texto. Usa la caché LRU.
-        Regresa un QueryResult."""
         command = " ".join(command.strip().split())
         key = normalize(command)
         t = time.perf_counter()

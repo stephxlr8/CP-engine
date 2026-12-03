@@ -1,5 +1,3 @@
-"""Datos de prueba pequeños, hechos a mano, en el formato oficial de SEPOMEX."""
-
 import os
 import tempfile
 

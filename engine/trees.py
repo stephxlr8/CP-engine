@@ -1,41 +1,17 @@
-"""
-Árboles de búsqueda para consultas por RANGO de códigos postales.
-
-BASE: el BST que vimos en clase (Node con value/left/right, insert iterativo,
-preorder/inorder/posorder, search con número de visitas, min, max, count,
-delete e is_bst). Cambios que le hicimos para el proyecto (marcados con  # CAMBIO):
-
-  1. Cada nodo guarda una lista `records`: un CP tiene varias colonias, así que
-     un valor repetido NO se descarta (en clase imprimía 'already existent value'),
-     sino que se agrega el registro al nodo que ya existe.
-  2. Contadores `size` (valores distintos) y `comparisons` (trabajo al insertar),
-     para el benchmark.
-  3. BUG de clase corregido: en min() y max() el `return` estaba DENTRO del while,
-     así que regresaba el 2º nodo en vez del último (y None si solo había raíz).
-  4. Nuevo: range_query(low, high) -> in-order que poda ramas que no sirven.
-  5. Nuevo: get(value) -> los registros de ese CP;  height() iterativa.
-
-OJO: los recorridos recursivos de clase (inorder, count, ...) truenan con
-RecursionError si el árbol se degenera (datos ORDENADOS, como el archivo de
-SEPOMEX). Por eso el motor usa el AVL (booster) o baraja los datos antes del BST.
-"""
-
-
 class Node:
     def __init__(self, value, record=None):
         self.value = value
         self.left = None
         self.right = None
-        self.records = []                      # CAMBIO 1
+        self.records = []
         if record is not None:
             self.records.append(record)
 
 
 class BST:
-
     def __init__(self):
         self.root = None
-        self.size = 0                          # CAMBIO 2
+        self.size = 0
         self.comparisons = 0
 
     def _new_node(self, value, record):
@@ -54,7 +30,6 @@ class BST:
         while current is not None:
             self.comparisons += 1
             if value < current.value:
-
                 if current.left is None:
                     current.left = new
                     self.size += 1
@@ -62,7 +37,6 @@ class BST:
 
                 current = current.left
             elif value > current.value:
-
                 if current.right is None:
                     current.right = new
                     self.size += 1
@@ -70,12 +44,10 @@ class BST:
 
                 current = current.right
             else:
-                # CAMBIO 1: valor repetido -> se agrega el registro al nodo existente
                 if record is not None:
                     current.records.append(record)
                 return
 
-    # ---------------- recorridos (igual que en clase) ----------------
     def preorder(self):
         tree = []
         self.preorder_recursive(self.root, tree)
@@ -109,7 +81,6 @@ class BST:
             self.posorder_recursive(current.right, tree)
             tree.append(current.value)
 
-    # ---------------- búsqueda (igual que en clase) ----------------
     def search(self, value):
         current = self.root
         n_visits = 0
@@ -124,7 +95,6 @@ class BST:
         return False, n_visits
 
     def get(self, value):
-        """CAMBIO 5: igual que search, pero regresa la lista de registros (o None)."""
         current = self.root
         while current is not None:
             if value == current.value:
@@ -141,7 +111,7 @@ class BST:
             return None
         while current.left is not None:
             current = current.left
-        return current.value                   # CAMBIO 3: fuera del while
+        return current.value
 
     def max(self):
         current = self.root
@@ -149,7 +119,7 @@ class BST:
             return None
         while current.right is not None:
             current = current.right
-        return current.value                   # CAMBIO 3: fuera del while
+        return current.value
 
     def count(self):
         return self.count_recursive(self.root)
@@ -159,7 +129,6 @@ class BST:
             return 0
         return 1 + self.count_recursive(current.left) + self.count_recursive(current.right)
 
-    # ---------------- borrar (igual que en clase) ----------------
     def delete(self, value):
         self.root, deleted = self.delete_recursive(self.root, value)
         if deleted:
@@ -167,11 +136,9 @@ class BST:
         return deleted
 
     def delete_recursive(self, current, value):
-
-        if current is None:                 # value not in the tree
+        if current is None:
             return None, False
 
-        # encontrar el nodo
         if value < current.value:
             current.left, deleted = self.delete_recursive(current.left, value)
             return current, deleted
@@ -179,19 +146,17 @@ class BST:
             current.right, deleted = self.delete_recursive(current.right, value)
             return current, deleted
 
-        # si es hoja o solo un hijo
         if current.left is None:
             return current.right, True
         if current.right is None:
             return current.left, True
 
-        # si tiene ambos hijos
         successor = current.right
         while successor.left is not None:
             successor = successor.left
 
         current.value = successor.value
-        current.records = successor.records    # los registros viajan con el valor
+        current.records = successor.records
         current.right, _ = self.delete_recursive(current.right, successor.value)
         return current, True
 
@@ -206,12 +171,7 @@ class BST:
         return (self.is_bst_recursive(current.left, low, current.value) and
                 self.is_bst_recursive(current.right, current.value, high))
 
-    # ---------------- NUEVO para el proyecto ----------------
     def range_query(self, low, high):
-        """CAMBIO 4: todos los registros con low <= value <= high, en orden.
-        Es un inorder, pero solo baja a la izquierda si ahí puede haber valores
-        >= low, y a la derecha si puede haber valores <= high.
-        Costo: O(h + k)   (h = altura, k = resultados)."""
         result = []
         self.range_recursive(self.root, low, high, result)
         return result
@@ -227,8 +187,6 @@ class BST:
             self.range_recursive(current.right, low, high, result)
 
     def height(self):
-        """CAMBIO 5: altura por niveles (sin recursión, para que no truene
-        cuando el árbol se degenera con datos ordenados)."""
         if self.root is None:
             return 0
         level = [self.root]
@@ -245,10 +203,6 @@ class BST:
         return h
 
 
-# ======================================================================
-#              AVL  (booster: BST que se auto-balancea)
-# ======================================================================
-
 class AVLNode(Node):
     def __init__(self, value, record=None):
         super().__init__(value, record)
@@ -264,11 +218,6 @@ def update_height(node):
 
 
 class AVLTree(BST):
-    """Hereda TODO el BST de clase (search, get, min, max, recorridos,
-    range_query, is_bst). Solo cambia insert: después de insertar revisa el
-    balance de cada nodo y rota si |altura(izq) - altura(der)| > 1.
-    Así la altura queda en ~1.44·log2(n): con 32 mil CPs, 15 niveles."""
-
     def __init__(self):
         super().__init__()
         self.rotations = 0
@@ -297,24 +246,19 @@ class AVLTree(BST):
         update_height(current)
         balance = h(current.left) - h(current.right)
 
-        if balance > 1 and value < current.left.value:      # Izquierda-Izquierda
+        if balance > 1 and value < current.left.value:
             return self.rotate_right(current)
-        if balance < -1 and value > current.right.value:    # Derecha-Derecha
+        if balance < -1 and value > current.right.value:
             return self.rotate_left(current)
-        if balance > 1 and value > current.left.value:      # Izquierda-Derecha
+        if balance > 1 and value > current.left.value:
             current.left = self.rotate_left(current.left)
             return self.rotate_right(current)
-        if balance < -1 and value < current.right.value:    # Derecha-Izquierda
+        if balance < -1 and value < current.right.value:
             current.right = self.rotate_right(current.right)
             return self.rotate_left(current)
         return current
 
     def rotate_right(self, y):
-        """      y            x
-                / \\          / \\
-               x   C  ->    A   y
-              / \\              / \\
-             A   B            B   C      """
         self.rotations += 1
         x = y.left
         y.left = x.right
@@ -324,11 +268,6 @@ class AVLTree(BST):
         return x
 
     def rotate_left(self, x):
-        """    x                y
-              / \\              / \\
-             A   y     ->     x   C
-                / \\          / \\
-               B   C        A   B        """
         self.rotations += 1
         y = x.right
         x.right = y.left
@@ -338,7 +277,7 @@ class AVLTree(BST):
         return y
 
     def height(self):
-        return h(self.root)          # O(1): cada nodo guarda su altura
+        return h(self.root)
 
     def delete(self, value):
         raise NotImplementedError("El motor no borra CPs; el delete con rebalanceo AVL "

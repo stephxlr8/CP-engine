@@ -1,23 +1,3 @@
-"""
-BENCHMARK — el corazón del proyecto.
-
-Mide, con n = 1,000 / 10,000 / 50,000 / dataset completo:
-  1. Fuerza bruta vs índices en 3 tipos de consulta (CP exacto, rango, prefijo)
-     (+ baseline de Python: dict y bisect, SOLO como referencia)
-  2. Tiempo de construcción y memoria de cada índice (tracemalloc)
-  3. Ordenamiento: algoritmos de clase + heap sort (ver sorting_benchmark.py)
-  4. Top-K con heap vs ordenar todo
-  5. Booster: BST vs AVL con datos ORDENADOS
-  6. Booster: caché LRU, tasa de aciertos con una carga realista (Zipf)
-
-Uso:
-    python benchmarks/run_benchmarks.py                 # todo (~3-5 min)
-    python benchmarks/run_benchmarks.py --quick         # versión rápida para probar
-    python benchmarks/run_benchmarks.py --data otro.txt # con otro archivo (ronda sorpresa)
-
-Resultados: results/*.csv, results/summary.md y gráficas en results/charts/.
-"""
-
 import argparse
 import bisect
 import csv
@@ -30,20 +10,16 @@ import tracemalloc
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
-from engine import (DynamicArray, HashTable, BST, AVLTree, Trie, LRUCache, PostalEngine,  # noqa: E402
+from engine import (DynamicArray, HashTable, BST, AVLTree, Trie, LRUCache, PostalEngine,
                     load_records, ordenar, top_k)
-from engine.hash_table import append_to_bucket  # noqa: E402
-from engine.text import normalize  # noqa: E402
+from engine.hash_table import append_to_bucket
+from engine.text import normalize
 
 RESULTS = os.path.join(ROOT, "results")
 SEED = 42
 
 
-# ----------------------------------------------------------------------
-# utilidades
-# ----------------------------------------------------------------------
 def timeit(fn, repeat=1):
-    """Promedio en microsegundos de llamar fn() `repeat` veces."""
     t = time.perf_counter()
     for _ in range(repeat):
         out = fn()
@@ -58,7 +34,6 @@ def mean_us(fn, queries):
 
 
 def sample(records, n, rng):
-    """Muestra aleatoria de n registros, conservando el orden del archivo."""
     if n >= len(records):
         return records
     idx = sorted(rng.sample(range(len(records)), n))
@@ -81,9 +56,6 @@ def fmt_n(n):
     return f"{n:,}"
 
 
-# ----------------------------------------------------------------------
-# 1 + 2. Consultas: fuerza bruta vs índices, construcción y memoria
-# ----------------------------------------------------------------------
 def bench_queries(records, sizes, quick):
     print("\n[1] Fuerza bruta vs índices")
     rows, build_rows, mem_rows = [], [], []
@@ -99,10 +71,9 @@ def bench_queries(records, sizes, quick):
         ranges = []
         for _ in range(100):
             lo = int(rng.choice(all_cps))
-            ranges.append((lo, lo + 299))                 # ventana de 300 códigos, como 97000-97299
+            ranges.append((lo, lo + 299))
         prefixes = [normalize(rng.choice(recs).colonia)[:3] for _ in range(100)]
 
-        # baseline de Python (dict y lista ordenada + bisect), SOLO para comparar
         py_dict = {}
         for r in recs:
             py_dict.setdefault(r.cp, []).append(r)
@@ -114,7 +85,6 @@ def bench_queries(records, sizes, quick):
             j = bisect.bisect_right(py_keys, q[1])
             return py_sorted[i:j]
 
-        # verificar que el índice da lo mismo que la fuerza bruta
         for cp in cps[:20]:
             assert len(e.find_by_cp(cp)) == len(e.brute_find_by_cp(cp))
         for q in ranges[:10]:
@@ -122,7 +92,6 @@ def bench_queries(records, sizes, quick):
         for p in prefixes[:5]:
             assert e.autocomplete(p).to_pylist() == e.brute_autocomplete(p).to_pylist()
 
-        # la fuerza bruta es lenta: con datos grandes usamos menos consultas (promedio igual)
         nb = 200 if n <= 10000 else (40 if not quick else 15)
         nb_auto = 100 if n <= 10000 else (15 if not quick else 5)
 
@@ -143,7 +112,6 @@ def bench_queries(records, sizes, quick):
             print(f"  n={fmt_n(len(recs)):>8}  {qtype:<19} bruta={t_b:>10.1f} µs   "
                   f"{idx_name}={t_i:>7.1f} µs   x{t_b / t_i:,.0f} más rápido")
 
-        # memoria de cada índice (tracemalloc mide lo que Python reserva)
         for name, build in (("hash table (CP)", lambda: _build_hash(recs)),
                             ("AVL (rangos)", lambda: _build_avl(recs)),
                             ("trie (colonias)", lambda: _build_trie(recs))):
@@ -182,18 +150,12 @@ def _build_trie(recs):
     return t
 
 
-# ----------------------------------------------------------------------
-# 3. Ordenamiento -> benchmarks/sorting_benchmark.py (basado en el código de clase)
-# ----------------------------------------------------------------------
 def bench_sorting(records, quick):
     print("\n[3] Ordenamiento por (municipio, colonia)")
     import sorting_benchmark
     return sorting_benchmark.correr(records, quick)
 
 
-# ----------------------------------------------------------------------
-# 4. Top-K
-# ----------------------------------------------------------------------
 def bench_topk(records, sizes):
     print("\n[4] Top-10 CPs con más asentamientos: heap vs ordenar todo")
     rows = []
@@ -213,9 +175,6 @@ def bench_topk(records, sizes):
     return rows
 
 
-# ----------------------------------------------------------------------
-# 5. BST vs AVL con datos ordenados
-# ----------------------------------------------------------------------
 def bench_bst_vs_avl(quick):
     print("\n[5] BST normal vs AVL (llaves ordenadas vs aleatorias)")
     sizes = [500, 1000, 2000, 4000] + ([] if quick else [8000])
@@ -232,7 +191,7 @@ def bench_bst_vs_avl(quick):
                     t.insert(k, k)
                 build_ms = (time.perf_counter() - t0) * 1000
                 search_us = mean_us(t.search, probes)
-                visits = sum(t.search(p)[1] for p in probes) / len(probes)   # search() de clase
+                visits = sum(t.search(p)[1] for p in probes) / len(probes)
                 name = "BST" if cls is BST else "AVL"
                 rows.append((n, order, name, round(build_ms, 2), t.height(), t.comparisons,
                              round(search_us, 2), round(visits, 1)))
@@ -244,9 +203,6 @@ def bench_bst_vs_avl(quick):
     return rows
 
 
-# ----------------------------------------------------------------------
-# 6. Caché LRU
-# ----------------------------------------------------------------------
 def bench_lru(records, quick):
     print("\n[6] Caché LRU con carga tipo Zipf (pocas consultas muy populares)")
     rng = random.Random(SEED)
@@ -255,7 +211,7 @@ def bench_lru(records, quick):
             [f"auto {normalize(r.colonia)[:3]}" for r in rng.sample(records.to_pylist(), 1000)] +
             [f"rango {r.cp_int} {r.cp_int + 299}" for r in rng.sample(records.to_pylist(), 1000)])
     rng.shuffle(pool)
-    weights = [1 / (rank + 1) ** 1.0 for rank in range(len(pool))]        # Zipf s=1
+    weights = [1 / (rank + 1) ** 1.0 for rank in range(len(pool))]
     workload = rng.choices(pool, weights=weights, k=4000 if quick else 20000)
     rows = []
     for cap in (0, 16, 64, 256, 1024):
@@ -272,9 +228,6 @@ def bench_lru(records, quick):
     return rows
 
 
-# ----------------------------------------------------------------------
-# resumen en Markdown (para pegar en el reporte / Notion)
-# ----------------------------------------------------------------------
 def write_summary(q_rows, build_rows, mem_rows, sort_rows, topk_rows, tree_rows, lru_rows, report):
     L = ["# Resultados del benchmark", "",
          f"Dataset: {report.loaded:,} registros (Correos de México). Python {sys.version.split()[0]}.",

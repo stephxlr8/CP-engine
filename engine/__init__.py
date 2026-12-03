@@ -1,5 +1,3 @@
-"""Motor de búsqueda de códigos postales — Yucatán Data Labs."""
-
 from .linear import DynamicArray, Stack, Queue
 from .hash_table import HashTable
 from .trees import BST, AVLTree
