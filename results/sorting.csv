@@ -1,0 +1,25 @@
+n,algoritmo,segundos,estimado
+1000,Bubble sort,0.039217,no
+10000,Bubble sort,7.808091,no
+50000,Bubble sort,195.202279,sí
+144593,Bubble sort,1632.448208,sí
+1000,Selection sort,0.02256,no
+10000,Selection sort,8.346857,no
+50000,Selection sort,208.671422,sí
+144593,Selection sort,1745.088692,sí
+1000,Insertion sort,0.018254,no
+10000,Insertion sort,2.846696,no
+50000,Insertion sort,71.167391,sí
+144593,Insertion sort,595.162515,sí
+1000,Merge sort,0.001092,no
+10000,Merge sort,0.019092,no
+50000,Merge sort,0.112576,no
+144593,Merge sort,0.39825,no
+1000,Heap sort,0.001656,no
+10000,Heap sort,0.031208,no
+50000,Heap sort,0.197427,no
+144593,Heap sort,0.706544,no
+1000,sorted() Python (baseline),0.000313,no
+10000,sorted() Python (baseline),0.007453,no
+50000,sorted() Python (baseline),0.040975,no
+144593,sorted() Python (baseline),0.111895,no

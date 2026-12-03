@@ -1,0 +1,13 @@
+n,consulta,indice,fuerza_bruta_us,indice_us,python_baseline_us,aceleracion_x
+1000,CP exacto,hash table,37.92,0.57,0.15,66.5
+1000,Rango de CP,AVL,38.51,2.18,0.46,17.7
+1000,Prefijo de colonia,trie,1239.65,20.15,,61.5
+10000,CP exacto,hash table,1070.85,1.2,0.41,890.7
+10000,Rango de CP,AVL,790.85,16.42,1.73,48.2
+10000,Prefijo de colonia,trie,13186.59,31.4,,420.0
+50000,CP exacto,hash table,3878.97,1.43,0.56,2710.6
+50000,Rango de CP,AVL,2045.45,22.81,3.04,89.7
+50000,Prefijo de colonia,trie,65182.31,32.25,,2021.0
+144593,CP exacto,hash table,5677.32,1.25,0.79,4544.7
+144593,Rango de CP,AVL,5660.81,36.07,6.73,157.0
+144593,Prefijo de colonia,trie,224150.16,33.34,,6722.7

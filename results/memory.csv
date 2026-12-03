@@ -1,0 +1,13 @@
+n,indice,MB
+1000,hash table (CP),0.21
+1000,AVL (rangos),0.18
+1000,trie (colonias),0.81
+10000,hash table (CP),1.63
+10000,AVL (rangos),1.34
+10000,trie (colonias),5.78
+50000,hash table (CP),4.73
+50000,AVL (rangos),3.93
+50000,trie (colonias),22.68
+144593,hash table (CP),8.39
+144593,AVL (rangos),6.83
+144593,trie (colonias),55.15
